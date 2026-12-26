@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f8fb">
+    <meta name="description" content="Turn a confusing stack trace into a clear explanation and practical next steps. Private local analysis, with optional AI assistance.">
+    <title>Tracewise — make sense of the stack</title>
+    <link rel="icon" href="/brand-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Tracewise home">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M7 7h18M7 13h12M7 19h8M7 25h5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="23" cy="21" r="5" fill="#C8F26A" stroke="currentColor" stroke-width="2"/><path d="m21.5 21 1 1 2-2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>tracewise<span class="brand-period">.</span></span>
+        </a>
+        <div class="topbar-right">
+          <span id="mode-pill" class="mode-pill"><span class="status-dot"></span><span id="mode-label">Local mode</span></span>
+          <a class="github-link" href="https://github.com/RyanAlax07/tracewise" target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-2.08c-3.1.67-3.75-1.32-3.75-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.7 1.15 1.7 1.15.99 1.7 2.6 1.21 3.23.93.1-.72.39-1.21.7-1.49-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.12-1.44 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.3-2.61 5.25-5.1 5.52.4.35.75 1.03.75 2.08V22c0 .29.2.64.76.53A11.1 11.1 0 0 0 12 .9Z"/></svg>
+            <span>Star on GitHub</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="eyebrow"><span class="eyebrow-line"></span> YOUR DEBUGGING SIDEKICK</div>
+          <h1 id="hero-title">The error is loud.<br><span>Let's make it clear.</span></h1>
+          <p class="hero-copy">Paste a stack trace. Get a plain-English explanation, a likely cause, and a good place to start.</p>
+        </section>
+
+        <section class="workspace" aria-label="Stack trace analyzer">
+          <form id="analyze-form" class="input-card">
+            <div class="card-heading">
+              <label for="trace-input">Your stack trace</label>
+              <span class="input-hint">Nothing is analyzed until you press the button</span>
+            </div>
+            <div class="editor">
+              <div class="editor-gutter" aria-hidden="true"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span></div>
+              <textarea id="trace-input" name="stackTrace" maxlength="12000" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="privacy-note" placeholder="Paste an error or stack trace here...&#10;&#10;TypeError: Cannot read properties of undefined&#10;    at renderUser (app.js:18:22)" required></textarea>
+            </div>
+            <div class="input-footer">
+              <div class="privacy-note" id="privacy-note">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 3.5 5v4.2c0 4.1 2.8 6.9 6.5 8.3 3.7-1.4 6.5-4.2 6.5-8.3V5L10 2.5Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m7.5 10 1.7 1.7 3.4-3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span id="privacy-copy">Local analysis. Your trace stays on this server.</span>
+              </div>
+              <div class="input-actions">
+                <span id="char-count" class="char-count">0 / 12,000</span>
+                <button id="analyze-button" class="analyze-button" type="submit">
+                  <span class="button-label">Explain this error</span>
+                  <svg class="button-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="sample-row">
+              <span>Try a sample</span>
+              <button type="button" class="sample-chip" data-sample="type">TypeError</button>
+              <button type="button" class="sample-chip" data-sample="module">Missing module</button>
+              <button type="button" class="sample-chip" data-sample="network">Network error</button>
+            </div>
+          </form>
+
+          <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+
+          <section id="result" class="result-card" aria-label="Analysis result" hidden>
+            <div class="result-topline">
+              <span class="result-label"><span class="result-check" aria-hidden="true">✓</span> TRACE ANALYSIS</span>
+              <div class="result-tools">
+                <span id="result-mode" class="result-mode">LOCAL</span>
+                <button id="copy-button" class="icon-button" type="button" aria-label="Copy analysis" title="Copy analysis">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="6" width="9" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 6V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                </button>
+                <button id="clear-button" class="icon-button" type="button" aria-label="Clear result" title="Clear result">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+            </div>
+            <h2 id="result-title" class="result-title"></h2>
+            <div class="result-section">
+              <h3><span class="section-icon summary-icon" aria-hidden="true">✳</span> In plain English</h3>
+              <p id="result-summary"></p>
+            </div>
+            <div class="cause-panel">
+              <div class="cause-icon" aria-hidden="true">↗</div>
+              <div><h3>Likely cause</h3><p id="result-cause"></p></div>
+            </div>
+            <div class="result-section">
+              <h3><span class="section-icon steps-icon" aria-hidden="true">✓</span> Good next steps</h3>
+              <ol id="result-steps" class="steps-list"></ol>
+            </div>
+            <div id="frames-section" class="result-section frames-section" hidden>
+              <h3><span class="section-icon frame-icon" aria-hidden="true">&lt;/&gt;</span> Stack frames</h3>
+              <ul id="result-frames" class="frame-list"></ul>
+            </div>
+            <p class="result-disclaimer">An explanation is a starting point, not a diagnosis. Verify it against your code.</p>
+          </section>
+        </section>
+
+        <section class="value-strip" aria-label="Tracewise principles">
+          <div class="value-item"><span class="value-icon">⌘</span><span><strong>Works out of the box</strong><small>No account or API key needed</small></span></div>
+          <div class="value-item"><span class="value-icon privacy-value">◈</span><span><strong>Private by default</strong><small>Local rules keep traces in-house</small></span></div>
+          <div class="value-item"><span class="value-icon ai-value">✳</span><span><strong>AI when you want it</strong><small>Bring your own compatible provider</small></span></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>Made for the moment the stack trace stops making sense.</span>
+        <a href="https://github.com/RyanAlax07/tracewise/blob/main/SECURITY.md" target="_blank" rel="noreferrer">Security &amp; privacy</a>
+      </footer>
+    </div>
+  </body>
+</html>
